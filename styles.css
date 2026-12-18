@@ -1,0 +1,48 @@
+body {
+   font-family: Arial, Helvetica, sans-serif;
+   font-size: 15px;
+   color: #3f4b5a;
+   background-color: #fbf4e6;
+}
+
+
+a {
+   color: #346198;
+   text-decoration: none;
+}
+
+a:hover {
+   color: #7d2b96;
+   text-decoration: underline;
+   font-weight: bold;
+   font-size: large;
+}
+
+a:visited {
+   color: #520e70;
+}
+
+.box1 {
+   border: 1px solid #000000;
+}
+
+.box2 {
+   padding: 5px;
+}
+
+.box3 {
+   margin: 50px;
+}
+
+.Underline {
+   text-decoration: underline;
+}
+
+.bold {
+   font-weight: bold;
+   color: red;
+}
+
+.justify {
+   text-align: justify;
+}

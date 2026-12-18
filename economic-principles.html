@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Economic Principles Explorer</title>
+  <link rel="stylesheet" href="../style/economic-principles.css">
+</head>
+<body>
+  <header class="app-header">
+    <p class="eyebrow">Microeconomics visual lab</p>
+    <h1>Economic Principles Explorer</h1>
+    <p>Adjust the shifts and slopes of MC and MB, then see how AVC, ATC, AFC, efficiency, and market power change together.</p>
+    <nav class="page-nav" aria-label="Interpage navigation">
+      <a href="resume.html">Resume</a> | <a href="Cello.html">Hobby Page</a> | <a href="economic-principles.html">Economic Principles</a>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <section class="card controls-card" aria-labelledby="controls-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Model controls</p>
+          <h2 id="controls-title">Change the assumptions</h2>
+        </div>
+        <button id="resetButton" class="secondary-button" type="button">Reset</button>
+      </div>
+
+      <div class="slider-grid">
+        <label class="slider-control">
+          <span>MC shift <output id="mcShiftValue"></output></span>
+          <input id="mcShift" type="range" min="0" max="30" step="1" value="5">
+        </label>
+
+        <label class="slider-control">
+          <span>MC slope <output id="mcSlopeValue"></output></span>
+          <input id="mcSlope" type="range" min="0" max="1" step="0.01" value="0.2">
+        </label>
+
+        <label class="slider-control">
+          <span>MB shift <output id="mbShiftValue"></output></span>
+          <input id="mbShift" type="range" min="20" max="120" step="1" value="70">
+        </label>
+
+        <label class="slider-control">
+          <span>MB slope <output id="mbSlopeValue"></output></span>
+          <input id="mbSlope" type="range" min="0" max="1" step="0.01" value="0.35">
+        </label>
+
+        <label class="slider-control">
+          <span>AFC shift / fixed cost <output id="afcShiftValue"></output></span>
+          <input id="afcShift" type="range" min="0" max="2000" step="50" value="600">
+        </label>
+
+        <label class="slider-control">
+          <span>Quantity to evaluate <output id="quantityValue"></output></span>
+          <input id="quantity" type="range" min="1" max="100" step="1" value="50">
+        </label>
+      </div>
+
+      <details class="formula-notes">
+        <summary>Formula reference</summary>
+        <ul>
+          <li><strong>MC</strong> = MC shift + MC slope × Q</li>
+          <li><strong>VC</strong> = the accumulated area under MC</li>
+          <li><strong>AVC</strong> = VC ÷ Q</li>
+          <li><strong>AFC</strong> = AFC shift ÷ Q</li>
+          <li><strong>ATC</strong> = AVC + AFC</li>
+          <li><strong>MB</strong> = MB shift − MB slope × Q</li>
+          <li>AVC and ATC remain linked to MC and AFC so the curves stay economically consistent.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="dashboard">
+      <div class="card chart-card">
+        <div class="section-heading chart-heading">
+          <div>
+            <p class="eyebrow">Interactive graph</p>
+            <h2>Marginal values and average costs</h2>
+          </div>
+          <p class="chart-note">Scroll or resize the window to explore the curves.</p>
+        </div>
+        <div class="legend" aria-label="Graph legend">
+          <span><i class="swatch mb"></i>MB</span>
+          <span><i class="swatch mc"></i>MC</span>
+          <span><i class="swatch atc"></i>ATC</span>
+          <span><i class="swatch avc"></i>AVC</span>
+          <span><i class="swatch afc"></i>AFC</span>
+          <span><i class="swatch mr"></i>MR</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 820 470" role="img" aria-labelledby="chartTitle chartDescription"></svg>
+        </div>
+      </div>
+
+      <aside class="card insight-card" aria-labelledby="insight-title">
+        <p class="eyebrow">Live interpretation</p>
+        <h2 id="insight-title">What the graph says</h2>
+        <div class="metric-grid">
+          <div class="metric"><span>Selected Q</span><strong id="selectedQuantity"></strong></div>
+          <div class="metric"><span>Efficient Q</span><strong id="efficientQuantity"></strong></div>
+          <div class="metric"><span>MB at Q</span><strong id="selectedMb"></strong></div>
+          <div class="metric"><span>MC at Q</span><strong id="selectedMc"></strong></div>
+          <div class="metric"><span>ATC at Q</span><strong id="selectedAtc"></strong></div>
+          <div class="metric"><span>Minimum ATC</span><strong id="minimumAtc"></strong></div>
+        </div>
+        <div id="classification" class="callout"></div>
+        <div id="explanation" class="explanation"></div>
+      </aside>
+    </section>
+
+    <section class="card table-card" aria-labelledby="table-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Selected quantity</p>
+          <h2 id="table-title">Calculated values</h2>
+        </div>
+        <p class="chart-note">All values are per-unit values unless marked otherwise.</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>Value</th>
+              <th>Economic meaning</th>
+            </tr>
+          </thead>
+          <tbody id="metricsTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Use the sliders to test price-taking, market-power, efficiency, and cost-scale scenarios.</span>
+  </footer>
+
+  <script>
+    const MAX_Q = 100;
+    const defaults = {
+      mcShift: 5,
+      mcSlope: 0.2,
+      mbShift: 70,
+      mbSlope: 0.35,
+      afcShift: 600,
+      quantity: 50
+    };
+
+    const ids = [
+      "mcShift",
+      "mcSlope",
+      "mbShift",
+      "mbSlope",
+      "afcShift",
+      "quantity"
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const money = (value) => `$${value.toFixed(1)}`;
+    const number = (value) => value.toFixed(1);
+
+    function settings() {
+      return Object.fromEntries(ids.map((id) => [id, Number($(id).value)]));
+    }
+
+    function curveData(config) {
+      const rows = [];
+
+      for (let q = 1; q <= MAX_Q; q += 1) {
+        const variableCost = config.mcShift * q + 0.5 * config.mcSlope * q * q;
+        const totalCost = config.afcShift + variableCost;
+        const mc = config.mcShift + config.mcSlope * q;
+        const avc = variableCost / q;
+        const afc = config.afcShift / q;
+        const atc = totalCost / q;
+        const mb = Math.max(0, config.mbShift - config.mbSlope * q);
+        const mr = Math.max(0, config.mbShift - 2 * config.mbSlope * q);
+
+        rows.push({ q, variableCost, totalCost, mc, avc, afc, atc, mb, mr });
+      }
+
+      const closest = (left, right) => rows.reduce((best, row) => {
+        const currentGap = Math.abs(row[left] - row[right]);
+        const bestGap = Math.abs(best[left] - best[right]);
+        return currentGap < bestGap ? row : best;
+      }, rows[0]);
+
+      const efficient = closest("mb", "mc");
+      const monopoly = closest("mr", "mc");
+      const minimumAtc = rows.reduce((best, row) => row.atc < best.atc ? row : best, rows[0]);
+      const selected = rows[config.quantity - 1];
+      const minimumAvc = rows.reduce((best, row) => row.avc < best.avc ? row : best, rows[0]);
+
+      return { rows, selected, efficient, monopoly, minimumAtc, minimumAvc };
+    }
+
+    function updateSliderLabels(config) {
+      $("mcShiftValue").textContent = money(config.mcShift);
+      $("mcSlopeValue").textContent = number(config.mcSlope);
+      $("mbShiftValue").textContent = money(config.mbShift);
+      $("mbSlopeValue").textContent = number(config.mbSlope);
+      $("afcShiftValue").textContent = money(config.afcShift);
+      $("quantityValue").textContent = `${config.quantity} units`;
+    }
+
+    function renderChart(model, config) {
+      const svg = $("chart");
+      const width = 820;
+      const height = 470;
+      const margin = { top: 24, right: 24, bottom: 52, left: 62 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const visibleRows = model.rows.filter((row) => row.q >= 5);
+      const yMax = Math.max(
+        ...visibleRows.flatMap((row) => [row.mb, row.mc, row.atc, row.avc, row.afc, row.mr]),
+        model.selected.mb,
+        model.selected.mc,
+        10
+      ) * 1.1;
+      const x = (q) => margin.left + (q / MAX_Q) * plotWidth;
+      const y = (value) => margin.top + plotHeight - (Math.max(0, Math.min(value, yMax)) / yMax) * plotHeight;
+      const linePoints = (key) => model.rows.map((row) => `${x(row.q).toFixed(1)},${y(row[key]).toFixed(1)}`).join(" ");
+      const grid = [];
+
+      for (let i = 0; i <= 5; i += 1) {
+        const value = (yMax / 5) * i;
+        const yPos = y(value);
+        grid.push(`<line class="grid-line" x1="${margin.left}" y1="${yPos}" x2="${width - margin.right}" y2="${yPos}"></line>`);
+        grid.push(`<text class="axis-label" x="${margin.left - 12}" y="${yPos + 4}" text-anchor="end">${Math.round(value)}</text>`);
+      }
+
+      for (let q = 0; q <= MAX_Q; q += 20) {
+        const xPos = x(q);
+        grid.push(`<line class="grid-line vertical" x1="${xPos}" y1="${margin.top}" x2="${xPos}" y2="${height - margin.bottom}"></line>`);
+        grid.push(`<text class="axis-label" x="${xPos}" y="${height - margin.bottom + 24}" text-anchor="middle">${q}</text>`);
+      }
+
+      const selectedX = x(model.selected.q);
+      const efficientX = x(model.efficient.q);
+
+      svg.innerHTML = `
+        <title id="chartTitle">Economic cost and benefit curves</title>
+        <desc id="chartDescription">A graph of marginal benefit, marginal cost, average total cost, average variable cost, average fixed cost, and marginal revenue over quantity.</desc>
+        ${grid.join("")}
+        <line class="axis" x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}"></line>
+        <line class="axis" x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}"></line>
+        <polyline class="curve mb-line" points="${linePoints("mb")}"></polyline>
+        <polyline class="curve mc-line" points="${linePoints("mc")}"></polyline>
+        <polyline class="curve atc-line" points="${linePoints("atc")}"></polyline>
+        <polyline class="curve avc-line" points="${linePoints("avc")}"></polyline>
+        <polyline class="curve afc-line" points="${linePoints("afc")}"></polyline>
+        <polyline class="curve mr-line" points="${linePoints("mr")}"></polyline>
+        <line class="selected-line" x1="${selectedX}" y1="${margin.top}" x2="${selectedX}" y2="${height - margin.bottom}"></line>
+        <circle class="selected-point" cx="${selectedX}" cy="${y(model.selected.mb)}" r="5"></circle>
+        <line class="efficient-line" x1="${efficientX}" y1="${margin.top}" x2="${efficientX}" y2="${height - margin.bottom}"></line>
+        <text class="marker-label" x="${selectedX + 7}" y="${margin.top + 16}">Selected Q</text>
+        <text class="marker-label efficient-label" x="${efficientX + 7}" y="${margin.top + 34}">Efficient Q</text>
+        <text class="axis-title" x="${margin.left + plotWidth / 2}" y="${height - 8}" text-anchor="middle">Quantity</text>
+        <text class="axis-title" x="16" y="${margin.top + plotHeight / 2}" text-anchor="middle" transform="rotate(-90 16 ${margin.top + plotHeight / 2})">Dollars per unit</text>
+      `;
+    }
+
+    function renderInsights(model, config) {
+      const selected = model.selected;
+      const slope = config.mbSlope;
+      let marketName;
+      let marketExplanation;
+
+      if (slope <= 0.05) {
+        marketName = "Perfect competition / price taking";
+        marketExplanation = "MB is nearly horizontal, so the firm behaves like a price taker. The efficient output is close to the point where the market price, MB, equals MC.";
+      } else if (slope <= 0.35) {
+        marketName = "Monopolistic competition / moderate market power";
+        marketExplanation = "MB slopes downward moderately, which means the firm faces a tradeoff between selling more units and accepting a lower marginal benefit. Product differentiation or limited market power is consistent with this shape.";
+      } else {
+        marketName = "Monopoly-like / high market power";
+        marketExplanation = "MB falls steeply as quantity rises, so the firm has substantial market power. A graph alone cannot distinguish monopoly from oligopoly, but both can have downward-sloping demand and MR below MB.";
+      }
+
+      const next = model.rows[Math.min(config.quantity, MAX_Q - 1)];
+      const atcDirection = next.atc < selected.atc ? "falling" : next.atc > selected.atc ? "rising" : "at its minimum";
+      const margin = selected.mb - selected.atc;
+      const operatingStatus = selected.mb < model.minimumAvc.avc
+        ? "MB is below minimum AVC, so shutting down in the short run would be the standard cost-minimizing response."
+        : margin >= 0
+          ? "MB is at least as large as ATC at the selected quantity, indicating a nonnegative per-unit margin in this simplified model."
+          : "MB is below ATC at the selected quantity, indicating a negative per-unit margin in this simplified model.";
+
+      $("selectedQuantity").textContent = `${selected.q}`;
+      $("efficientQuantity").textContent = `${model.efficient.q}`;
+      $("selectedMb").textContent = money(selected.mb);
+      $("selectedMc").textContent = money(selected.mc);
+      $("selectedAtc").textContent = money(selected.atc);
+      $("minimumAtc").textContent = `${money(model.minimumAtc.atc)} at Q=${model.minimumAtc.q}`;
+
+      $("classification").innerHTML = `<strong>${marketName}</strong><span>Based mainly on the slope of the MB curve.</span>`;
+      $("explanation").innerHTML = `
+        <p>${marketExplanation}</p>
+        <p>At the selected quantity, ATC is <strong>${atcDirection}</strong>. Its minimum marks the efficient scale for the firm because average cost is lowest there.</p>
+        <p>${operatingStatus}</p>
+        <p>The social-efficiency benchmark is <strong>MB = MC</strong> at about Q=${model.efficient.q}. The monopoly-style benchmark uses <strong>MR = MC</strong> at about Q=${model.monopoly.q}, when the MB slope is positive.</p>
+      `;
+
+      const tableRows = [
+        ["MB", money(selected.mb), "Value of the next unit."],
+        ["MC", money(selected.mc), "Cost of producing the next unit."],
+        ["AVC", money(selected.avc), "Variable cost per unit."],
+        ["AFC", money(selected.afc), "Fixed cost spread over each unit."],
+        ["ATC", money(selected.atc), "Total cost per unit."],
+        ["MB − ATC", money(margin), "Simplified per-unit margin at the selected quantity."],
+        ["MC − AVC", money(selected.mc - selected.avc), "How marginal cost compares with average variable cost."],
+      ];
+      $("metricsTable").innerHTML = tableRows.map((row) => `<tr><th>${row[0]}</th><td>${row[1]}</td><td>${row[2]}</td></tr>`).join("");
+    }
+
+    function render() {
+      const config = settings();
+      const model = curveData(config);
+      updateSliderLabels(config);
+      renderChart(model, config);
+      renderInsights(model, config);
+    }
+
+    ids.forEach((id) => $(id).addEventListener("input", render));
+    $("resetButton").addEventListener("click", () => {
+      Object.entries(defaults).forEach(([id, value]) => {
+        $(id).value = value;
+      });
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

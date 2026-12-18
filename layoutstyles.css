@@ -1,0 +1,79 @@
+.common {
+   background-color: #fbf4e6;
+   border: 1px solid #c8bda9;
+   position: absolute;
+   color: #3f4b5a;
+}
+
+.header {
+   top: 7px;
+   left: 0;
+   right: 0;
+   height: 180px;
+   z-index: 2;
+   border-bottom: solid 2px #657386;
+   background-color: #efe4d1;
+   overflow: auto;
+}
+
+.leftmenu {
+   top: 195px;
+   left: 5px;
+   width: 100px;
+   bottom: 60px;
+   z-index: 1;
+   padding-top: 40px;
+   border-right: solid 1px #b8ab96;
+   background-color: #f3eadb;
+   overflow: auto;
+}
+
+.mainbody {
+   top: 195px;
+   left: 114px;
+   right: 514px;
+   bottom: 60px;
+   padding-right: 5px;
+   background-color: #fffaf0;
+   overflow: auto;
+}
+
+.rightmenu {
+   top: 195px;
+   right: 5px;
+   width: 500px;
+   bottom: 60px;
+   border-left: solid 1px #b8ab96;
+   padding-left: 5px;
+   background-color: #f3eadb;
+   overflow: auto;
+}
+
+.footer {
+   bottom: 5px;
+   left: 5px;
+   right: 5px;
+   height: 25px;
+   font-size: 8px;
+   color: #7b8490;
+   text-align: center;
+   padding-top: 15px;
+   position: fixed;
+   z-index: 3;
+   border-top: solid 1px #c8bda9;
+}
+
+.subheader {
+   float: right;
+   color: #3f4b5a;
+}
+
+.resume-page .header {
+   height: 220px;
+}
+
+.resume-page .leftmenu,
+.resume-page .mainbody,
+.resume-page .rightmenu {
+   top: 235px;
+}
